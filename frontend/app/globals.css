@@ -1,0 +1,487 @@
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* =========================================
+   1. TAILWIND THEME CONFIGURATION
+========================================= */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Radius scale */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* =========================================
+   2. LIGHT MODE COLORS
+========================================= */
+
+:root {
+  color-scheme: light;
+
+  /* Main colors */
+  --background: #F8F9E9;
+  --foreground: #111827;
+
+  /* Cards */
+  --card: #FFFFFF;
+  --card-foreground: #111827;
+
+  /* Popovers */
+  --popover: #FFFFFF;
+  --popover-foreground: #111827;
+
+  /* Primary */
+  --primary: #059669;
+  --primary-foreground: #FFFFFF;
+
+  /* Secondary */
+  --secondary: #E8F7BE;
+  --secondary-foreground: #24533C;
+
+  /* Muted */
+  --muted: #EDF8F1;
+  --muted-foreground: #526477;
+
+  /* Accent */
+  --accent: #BDF7E5;
+  --accent-foreground: #155E4B;
+
+  --destructive: #DC2626;
+
+  /* Borders */
+  --border: #DCEAE1;
+  --input: #DCEAE1;
+  --ring: #059669;
+
+  /* Dashboard charts */
+  --chart-1: #059669;
+  --chart-2: #0D9488;
+  --chart-3: #84CC16;
+  --chart-4: #14B8A6;
+  --chart-5: #F59E0B;
+
+  /* Sidebar */
+  --sidebar: #E8F7BE;
+  --sidebar-foreground: #172033;
+
+  --sidebar-primary: #059669;
+  --sidebar-primary-foreground: #FFFFFF;
+
+  --sidebar-accent: #CEFBD4;
+  --sidebar-accent-foreground: #155E4B;
+
+  --sidebar-border: #D5EBD8;
+  --sidebar-ring: #059669;
+
+  /* IMPORTANT: Base radius */
+  --radius: 0.75rem;
+
+  /* Custom design colors */
+  --navbar-tint: #E9FAF3;
+  --surface-tint: #F0FAF3;
+}
+
+/* =========================================
+   3. DARK MODE COLORS
+========================================= */
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0B1220;
+  --foreground: #F1F5F9;
+
+  --card: #172033;
+  --card-foreground: #F1F5F9;
+
+  --popover: #172033;
+  --popover-foreground: #F1F5F9;
+
+  --primary: #34D399;
+  --primary-foreground: #064E3B;
+
+  --secondary: #1E3A34;
+  --secondary-foreground: #A7F3D0;
+
+  --muted: #1E293B;
+  --muted-foreground: #94A3B8;
+
+  --accent: #064E3B;
+  --accent-foreground: #A7F3D0;
+
+  --destructive: #F87171;
+
+  --border: #334155;
+  --input: #334155;
+  --ring: #34D399;
+
+  /* Dashboard charts */
+  --chart-1: #34D399;
+  --chart-2: #2DD4BF;
+  --chart-3: #60A5FA;
+  --chart-4: #A78BFA;
+  --chart-5: #FBBF24;
+
+  /* Sidebar */
+  --sidebar: #111B2D;
+  --sidebar-foreground: #F1F5F9;
+
+  --sidebar-primary: #34D399;
+  --sidebar-primary-foreground: #064E3B;
+
+  --sidebar-accent: #064E3B;
+  --sidebar-accent-foreground: #A7F3D0;
+
+  --sidebar-border: #26364A;
+  --sidebar-ring: #34D399;
+
+  /* Custom design colors */
+  --navbar-tint: #122B2A;
+  --surface-tint: #10251F;
+}
+
+/* =========================================
+   4. GLOBAL BASE STYLES
+========================================= */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    min-height: 100vh;
+    font-family: var(--font-geist-sans), sans-serif;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
+/* =========================================
+   5. NAVBAR
+========================================= */
+
+@layer components {
+  .app-navbar {
+    background: linear-gradient(
+      100deg,
+      #FFFFFF 0%,
+      #F5FFF8 50%,
+      var(--navbar-tint) 100%
+    );
+
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dark .app-navbar {
+    background: linear-gradient(
+      100deg,
+      #172033 0%,
+      #122B2A 100%
+    );
+  }
+
+  /* =========================================
+     6. SIDEBAR
+  ========================================= */
+
+  .app-sidebar {
+    background: linear-gradient(
+      160deg,
+      #E8F7BE 0%,
+      #CEFBD4 50%,
+      #BDF7E5 100%
+    );
+
+    color: #172033;
+  }
+
+  .dark .app-sidebar {
+    background: linear-gradient(
+      160deg,
+      #092D2C 0%,
+      #111B2D 55%,
+      #0B1D30 100%
+    );
+
+    color: #F1F5F9;
+  }
+
+  /* =========================================
+     7. SIDEBAR NAVIGATION ITEMS
+  ========================================= */
+
+  .sidebar-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+
+    color: #334155;
+    border-radius: 0.75rem;
+
+    transition:
+      background 200ms ease,
+      color 200ms ease,
+      transform 200ms ease;
+  }
+
+  .sidebar-nav-item:hover {
+    background: rgba(255, 255, 255, 0.65);
+    color: #111827;
+  }
+
+  .sidebar-nav-item[data-active="true"] {
+    background: linear-gradient(
+      100deg,
+      #DDF7B8 0%,
+      #BDF7E5 100%
+    );
+
+    color: #064E3B;
+
+    box-shadow: 0 4px 14px rgba(16, 100, 65, 0.10);
+  }
+
+  .dark .sidebar-nav-item {
+    color: #CBD5E1;
+  }
+
+  .dark .sidebar-nav-item:hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: #FFFFFF;
+  }
+
+  .dark .sidebar-nav-item[data-active="true"] {
+    background: linear-gradient(
+      100deg,
+      #047857 0%,
+      #0F766E 100%
+    );
+
+    color: #ECFDF5;
+
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.15);
+  }
+
+  /* =========================================
+     8. DASHBOARD CARDS
+  ========================================= */
+
+  .dashboard-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
+
+  .dashboard-card:hover {
+    border-color: #A7DCC6;
+
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06);
+    transform: translateY(-2px);
+  }
+
+  .dark .dashboard-card:hover {
+    border-color: #23765B;
+    box-shadow: none;
+  }
+
+  /* =========================================
+     9. AI PRACTICE BANNER
+  ========================================= */
+
+  .ai-banner {
+    background: linear-gradient(
+      110deg,
+      #E8F7BE 0%,
+      #CEFBD4 50%,
+      #BDF7E5 100%
+    );
+
+    color: #111827;
+    border-radius: 1.5rem;
+  }
+
+  .dark .ai-banner {
+    background: linear-gradient(
+      110deg,
+      #065F46 0%,
+      #0F766E 55%,
+      #047857 100%
+    );
+
+    color: #FFFFFF;
+  }
+
+  /* =========================================
+     10. PRIMARY BUTTON
+  ========================================= */
+
+  .btn-primary {
+    background: #059669;
+    color: #FFFFFF;
+    border-radius: 0.75rem;
+
+    transition:
+      background 200ms ease,
+      transform 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .btn-primary:hover {
+    background: #047857;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(5, 150, 105, 0.20);
+  }
+
+  .dark .btn-primary {
+    background: #34D399;
+    color: #064E3B;
+  }
+
+  .dark .btn-primary:hover {
+    background: #6EE7B7;
+  }
+}
+
+  /* =========================================
+     11. FORM-details
+  ========================================= */
+
+/* 
+.form-input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 10px 14px;
+  color: var(--foreground);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-input:focus {
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgb(5 150 105 / 12%);
+}
+
+.form-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-error {
+  margin-top: 5px;
+  min-height: 16px;
+  color: #dc2626;
+  font-size: 12px;
+} */
+
+.form-input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 10px 14px;
+  color: var(--foreground);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--primary) 15%, transparent);
+}
+
+.form-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-error {
+  margin-top: 5px;
+  min-height: 16px;
+  color: #dc2626;
+  font-size: 12px;
+}

@@ -1,0 +1,340 @@
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+        statusCode:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    MessageResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    GenericDataResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+    Pagination:
+      type: object
+      properties:
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+        hasMore:
+          type: boolean
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - candidate
+          - recruiter
+          - interviewer
+          - admin
+        isActive:
+          type: boolean
+        profileImage:
+          type: string
+          nullable: true
+    AuthResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    UserResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    UserListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    RegisterRequest:
+      type: object
+      required:
+      - name
+      - email
+      - password
+      - role
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        role:
+          type: string
+          enum:
+          - candidate
+          - recruiter
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    RefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+    LogoutRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+    UpdateUserRequest:
+      type: object
+      additionalProperties: true
+    UpdateUserStatusRequest:
+      type: object
+      properties:
+        isActive:
+          type: boolean
+      required:
+      - isActive
+    UpdateUserRoleRequest:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+          - candidate
+          - recruiter
+          - interviewer
+          - admin
+      required:
+      - role
+    CandidateProfileRequest:
+      type: object
+      additionalProperties: true
+    CandidateProfileResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    CandidateListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    ResumeResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    ResumeListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    ResumeTextResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    CreateJobRequest:
+      type: object
+      additionalProperties: true
+    UpdateJobRequest:
+      type: object
+      additionalProperties: true
+    JobResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    JobListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    CreateApplicationRequest:
+      type: object
+      additionalProperties: true
+    UpdateApplicationStatusRequest:
+      type: object
+      additionalProperties: true
+    ApplicationResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    ApplicationListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    StartAIInterviewRequest:
+      type: object
+      additionalProperties: true
+    SubmitAnswerRequest:
+      type: object
+      additionalProperties: true
+    AIInterviewResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    AIInterviewListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    QuestionListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    InterviewAnswerResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    AIInterviewResultResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    CreateAssessmentRequest:
+      type: object
+      additionalProperties: true
+    UpdateAssessmentRequest:
+      type: object
+      additionalProperties: true
+    SubmitAssessmentRequest:
+      type: object
+      additionalProperties: true
+    AssessmentResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    AssessmentListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    AssessmentAttemptResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    AssessmentAttemptListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    AssessmentResultResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    CreateInterviewRequest:
+      type: object
+      additionalProperties: true
+    UpdateInterviewRequest:
+      type: object
+      additionalProperties: true
+    InterviewResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    InterviewListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    CreateFeedbackRequest:
+      type: object
+      additionalProperties: true
+    UpdateFeedbackRequest:
+      type: object
+      additionalProperties: true
+    FeedbackResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    CreateConversationRequest:
+      type: object
+      additionalProperties: true
+    UpdateConversationRequest:
+      type: object
+      additionalProperties: true
+    AddParticipantRequest:
+      type: object
+      additionalProperties: true
+    ConversationResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    ConversationListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    CreateMessageRequest:
+      type: object
+      required:
+      - conversationId
+      - messageType
+      properties:
+        conversationId:
+          type: string
+        content:
+          type: string
+        messageType:
+          type: string
+          enum:
+          - text
+          - image
+          - file
+        attachments:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    MessageListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    NotificationResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    NotificationListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    CountResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    DashboardResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    CreateMockInterviewRequest:
+      type: object
+      required:
+      - role
+      - experienceLevel
+      - totalQuestions
+      properties:
+        role:
+          type: string
+          minLength: 2
+          maxLength: 100
+        experienceLevel:
+          type: string
+          enum:
+          - fresher
+          - junior
+          - mid
+          - senior
+        difficulty:
+          type: string
+          enum:
+          - easy
+          - medium
+          - hard
+          default: medium
+        questionType:
+          type: string
+          enum:
+          - technical
+          - behavioral
+          - mixed
+          default: mixed
+        totalQuestions:
+          type: integer
+          minimum: 3
+          maximum: 20
+    MockInterviewResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'
+    MockInterviewListResponse:
+      allOf:
+      - $ref: '#/components/schemas/GenericDataResponse'

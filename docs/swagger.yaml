@@ -1,0 +1,4831 @@
+openapi: 3.0.3
+info:
+  title: TalentAI API
+  version: 1.0.0
+  description: API documentation for the TalentAI AI-powered recruitment and interview
+    platform. Paths are mounted under the `/api` prefix by the backend.
+servers:
+- url: http://localhost:5000/api
+  description: Local development server (change port to match backend configuration)
+tags:
+- name: Authentication
+- name: Users
+- name: Candidates
+- name: Resumes
+- name: Jobs
+- name: Applications
+- name: AI Interviews
+- name: Assessments
+- name: Interviews
+- name: Interview Feedback
+- name: Conversations
+- name: Messages
+- name: Notifications
+- name: Dashboard
+- name: Mock Interviews
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Enter the access token returned by the login endpoint.
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Authentication
+      summary: Register a user
+      description: Public; rate limited.
+      parameters: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AuthResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/RegisterRequest
+  /auth/login:
+    post:
+      tags:
+      - Authentication
+      summary: Log in
+      description: Public; rate limited.
+      parameters: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AuthResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/LoginRequest
+  /auth/refresh:
+    post:
+      tags:
+      - Authentication
+      summary: Refresh access token
+      description: Public refresh-token endpoint.
+      parameters: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AuthResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/RefreshRequest
+  /auth/logout:
+    post:
+      tags:
+      - Authentication
+      summary: Log out
+      description: Requires a valid access token.
+      parameters: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/LogoutRequest
+      security:
+      - bearerAuth: []
+  /auth/me:
+    get:
+      tags:
+      - Authentication
+      summary: Get current user
+      description: Returns the authenticated user.
+      parameters: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/UserResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /users:
+    get:
+      tags:
+      - Users
+      summary: List users
+      description: Admin only.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: isActive
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/UserListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /users/{userId}:
+    get:
+      tags:
+      - Users
+      summary: Get user by ID
+      description: Admin or account owner.
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/UserResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    patch:
+      tags:
+      - Users
+      summary: Update user profile
+      description: Authenticated account owner.
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/UserResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/UpdateUserRequest
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Users
+      summary: Delete user
+      description: Admin only.
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /users/{userId}/status:
+    patch:
+      tags:
+      - Users
+      summary: Activate or deactivate user
+      description: Admin only.
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/UserResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/UpdateUserStatusRequest
+      security:
+      - bearerAuth: []
+  /users/{userId}/role:
+    patch:
+      tags:
+      - Users
+      summary: Change user role
+      description: Admin only.
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/UserResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/UpdateUserRoleRequest
+      security:
+      - bearerAuth: []
+  /candidates/profile:
+    post:
+      tags:
+      - Candidates
+      summary: Create candidate profile
+      description: Candidate only.
+      parameters: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/CandidateProfileResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/CandidateProfileRequest
+      security:
+      - bearerAuth: []
+  /candidates/profile/me:
+    get:
+      tags:
+      - Candidates
+      summary: Get own candidate profile
+      description: Candidate only.
+      parameters: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/CandidateProfileResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    patch:
+      tags:
+      - Candidates
+      summary: Update own candidate profile
+      description: Candidate only.
+      parameters: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/CandidateProfileResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/CandidateProfileRequest
+      security:
+      - bearerAuth: []
+  /candidates:
+    get:
+      tags:
+      - Candidates
+      summary: List candidates
+      description: Recruiter, interviewer, or admin.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/CandidateListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /candidates/{userId}:
+    get:
+      tags:
+      - Candidates
+      summary: Get candidate by user ID
+      description: Recruiter, interviewer, or admin.
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/CandidateProfileResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /resumes:
+    post:
+      tags:
+      - Resumes
+      summary: Upload resume
+      description: Candidate only; multipart form field `resume`.
+      parameters: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ResumeResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - resume
+              properties:
+                resume:
+                  type: string
+                  format: binary
+      security:
+      - bearerAuth: []
+    get:
+      tags:
+      - Resumes
+      summary: List own resumes
+      description: Candidate only.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ResumeListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /resumes/{resumeId}/text:
+    get:
+      tags:
+      - Resumes
+      summary: Get extracted resume text
+      description: Candidate owner only.
+      parameters:
+      - name: resumeId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ResumeTextResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /resumes/{resumeId}:
+    get:
+      tags:
+      - Resumes
+      summary: Get resume by ID
+      description: Candidate owner only.
+      parameters:
+      - name: resumeId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ResumeResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Resumes
+      summary: Delete resume
+      description: Candidate owner only.
+      parameters:
+      - name: resumeId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /jobs:
+    get:
+      tags:
+      - Jobs
+      summary: List jobs
+      description: Authenticated users; visibility depends on role.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: location
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: employmentType
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: experienceLevel
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/JobListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Jobs
+      summary: Create job
+      description: Recruiter or admin.
+      parameters: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/JobResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/CreateJobRequest
+      security:
+      - bearerAuth: []
+  /jobs/my-jobs:
+    get:
+      tags:
+      - Jobs
+      summary: List jobs created by current recruiter
+      description: Recruiter or admin.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/JobListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /jobs/{jobId}:
+    get:
+      tags:
+      - Jobs
+      summary: Get job by ID
+      description: Get job by ID
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/JobResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    patch:
+      tags:
+      - Jobs
+      summary: Update job
+      description: Recruiter or admin; ownership enforced by service.
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/JobResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/UpdateJobRequest
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Jobs
+      summary: Delete job
+      description: Recruiter or admin; ownership enforced by service.
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /applications/jobs/{jobId}:
+    post:
+      tags:
+      - Applications
+      summary: Apply for a job
+      description: Candidate only.
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ApplicationResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/CreateApplicationRequest
+      security:
+      - bearerAuth: []
+    get:
+      tags:
+      - Applications
+      summary: List applications for a job
+      description: Recruiter or admin.
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ApplicationListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /applications/my-applications:
+    get:
+      tags:
+      - Applications
+      summary: List my applications
+      description: Candidate only.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ApplicationListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /applications/{applicationId}:
+    get:
+      tags:
+      - Applications
+      summary: Get application by ID
+      description: Access checked by service.
+      parameters:
+      - name: applicationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ApplicationResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /applications/{applicationId}/status:
+    patch:
+      tags:
+      - Applications
+      summary: Update application status
+      description: Recruiter or admin.
+      parameters:
+      - name: applicationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ApplicationResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/UpdateApplicationStatusRequest
+      security:
+      - bearerAuth: []
+  /applications/{applicationId}/withdraw:
+    patch:
+      tags:
+      - Applications
+      summary: Withdraw application
+      description: Candidate only; own application.
+      parameters:
+      - name: applicationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ApplicationResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /ai-interviews/start:
+    post:
+      tags:
+      - AI Interviews
+      summary: Start AI interview
+      description: Candidate only.
+      parameters: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AIInterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/StartAIInterviewRequest
+      security:
+      - bearerAuth: []
+  /ai-interviews/my-interviews:
+    get:
+      tags:
+      - AI Interviews
+      summary: Get my AI interview history
+      description: Candidate only.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AIInterviewListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /ai-interviews/{interviewId}/questions:
+    get:
+      tags:
+      - AI Interviews
+      summary: Get interview questions
+      description: Candidate owner only.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/QuestionListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /ai-interviews/{interviewId}/answer:
+    post:
+      tags:
+      - AI Interviews
+      summary: Submit an answer
+      description: Candidate owner only.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/InterviewAnswerResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/SubmitAnswerRequest
+      security:
+      - bearerAuth: []
+  /ai-interviews/{interviewId}/complete:
+    post:
+      tags:
+      - AI Interviews
+      summary: Complete AI interview
+      description: Candidate owner only.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AIInterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /ai-interviews/{interviewId}/result:
+    get:
+      tags:
+      - AI Interviews
+      summary: Get AI interview result
+      description: Candidate owner only.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AIInterviewResultResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /ai-interviews/{interviewId}/cancel:
+    patch:
+      tags:
+      - AI Interviews
+      summary: Cancel AI interview
+      description: Candidate owner only.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AIInterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /assessments/attempts/my-attempts:
+    get:
+      tags:
+      - Assessments
+      summary: List my assessment attempts
+      description: Candidate only.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AssessmentAttemptListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /assessments/attempts/{attemptId}/result:
+    get:
+      tags:
+      - Assessments
+      summary: Get assessment attempt result
+      description: Candidate owner only.
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AssessmentResultResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /assessments/attempts/{attemptId}/submit:
+    post:
+      tags:
+      - Assessments
+      summary: Submit assessment attempt
+      description: Candidate owner only.
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AssessmentAttemptResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/SubmitAssessmentRequest
+      security:
+      - bearerAuth: []
+  /assessments:
+    get:
+      tags:
+      - Assessments
+      summary: List assessments
+      description: Authenticated users.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: difficulty
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AssessmentListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Assessments
+      summary: Create assessment
+      description: Recruiter or admin.
+      parameters: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AssessmentResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/CreateAssessmentRequest
+      security:
+      - bearerAuth: []
+  /assessments/{assessmentId}/start:
+    post:
+      tags:
+      - Assessments
+      summary: Start assessment
+      description: Candidate only.
+      parameters:
+      - name: assessmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AssessmentAttemptResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /assessments/{assessmentId}:
+    get:
+      tags:
+      - Assessments
+      summary: Get assessment details
+      description: Get assessment details
+      parameters:
+      - name: assessmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AssessmentResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    patch:
+      tags:
+      - Assessments
+      summary: Update assessment
+      description: Recruiter or admin.
+      parameters:
+      - name: assessmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/AssessmentResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/UpdateAssessmentRequest
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Assessments
+      summary: Delete assessment
+      description: Recruiter or admin.
+      parameters:
+      - name: assessmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /interviews:
+    post:
+      tags:
+      - Interviews
+      summary: Schedule interview
+      description: Recruiter or admin.
+      parameters: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/InterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/CreateInterviewRequest
+      security:
+      - bearerAuth: []
+    get:
+      tags:
+      - Interviews
+      summary: List relevant interviews
+      description: Candidate, recruiter, interviewer, or admin.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/InterviewListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /interviews/{interviewId}:
+    get:
+      tags:
+      - Interviews
+      summary: Get interview by ID
+      description: Candidate, recruiter, interviewer, or admin; access checked.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/InterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    patch:
+      tags:
+      - Interviews
+      summary: Update interview
+      description: Recruiter or admin.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/InterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/UpdateInterviewRequest
+      security:
+      - bearerAuth: []
+  /interviews/{interviewId}/confirm:
+    patch:
+      tags:
+      - Interviews
+      summary: Confirm interview
+      description: Candidate or interviewer.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/InterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /interviews/{interviewId}/cancel:
+    patch:
+      tags:
+      - Interviews
+      summary: Cancel interview
+      description: Recruiter or admin.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/InterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /interviews/{interviewId}/complete:
+    patch:
+      tags:
+      - Interviews
+      summary: Complete interview
+      description: Interviewer, recruiter, or admin.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/InterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /interview-feedback/interviews/{interviewId}:
+    post:
+      tags:
+      - Interview Feedback
+      summary: Submit interview feedback
+      description: Interviewer or admin.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/FeedbackResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/CreateFeedbackRequest
+      security:
+      - bearerAuth: []
+    get:
+      tags:
+      - Interview Feedback
+      summary: Get feedback for an interview
+      description: Candidate, interviewer, recruiter, or admin; ownership checked.
+      parameters:
+      - name: interviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/FeedbackResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /interview-feedback/{feedbackId}:
+    get:
+      tags:
+      - Interview Feedback
+      summary: Get feedback by ID
+      description: Candidate, interviewer, recruiter, or admin.
+      parameters:
+      - name: feedbackId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/FeedbackResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    patch:
+      tags:
+      - Interview Feedback
+      summary: Update interview feedback
+      description: Interviewer or admin.
+      parameters:
+      - name: feedbackId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/FeedbackResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/UpdateFeedbackRequest
+      security:
+      - bearerAuth: []
+  /conversations:
+    post:
+      tags:
+      - Conversations
+      summary: Create conversation
+      description: Authenticated user.
+      parameters: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ConversationResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/CreateConversationRequest
+      security:
+      - bearerAuth: []
+    get:
+      tags:
+      - Conversations
+      summary: List my conversations
+      description: Authenticated user.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ConversationListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /conversations/{conversationId}:
+    get:
+      tags:
+      - Conversations
+      summary: Get conversation by ID
+      description: Participant only.
+      parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ConversationResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    patch:
+      tags:
+      - Conversations
+      summary: Update conversation
+      description: Participant; group title update.
+      parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ConversationResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/UpdateConversationRequest
+      security:
+      - bearerAuth: []
+  /conversations/{conversationId}/participants:
+    post:
+      tags:
+      - Conversations
+      summary: Add group participant
+      description: Conversation participant; service authorization applies.
+      parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ConversationResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/AddParticipantRequest
+      security:
+      - bearerAuth: []
+  /conversations/{conversationId}/participants/{userId}:
+    delete:
+      tags:
+      - Conversations
+      summary: Remove group participant
+      description: Conversation participant; service authorization applies.
+      parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ConversationResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /messages:
+    post:
+      tags:
+      - Messages
+      summary: Send message
+      description: Conversation participant.
+      parameters: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/CreateMessageRequest
+      security:
+      - bearerAuth: []
+  /messages/conversation/{conversationId}:
+    get:
+      tags:
+      - Messages
+      summary: List conversation messages
+      description: Conversation participant.
+      parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: before
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /messages/conversation/{conversationId}/read:
+    patch:
+      tags:
+      - Messages
+      summary: Mark conversation messages as read
+      description: Conversation participant.
+      parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/CountResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /messages/{messageId}:
+    get:
+      tags:
+      - Messages
+      summary: Get message by ID
+      description: Conversation participant.
+      parameters:
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Messages
+      summary: Delete own message
+      description: Only sender can delete; soft delete.
+      parameters:
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /messages/{messageId}/read:
+    patch:
+      tags:
+      - Messages
+      summary: Mark message as read
+      description: Conversation participant.
+      parameters:
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /notifications/unread-count:
+    get:
+      tags:
+      - Notifications
+      summary: Get unread notification count
+      description: Authenticated user.
+      parameters: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/CountResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /notifications:
+    get:
+      tags:
+      - Notifications
+      summary: List my notifications
+      description: Authenticated user.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: isRead
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/NotificationListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /notifications/read-all:
+    patch:
+      tags:
+      - Notifications
+      summary: Mark all notifications as read
+      description: Authenticated user.
+      parameters: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/CountResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /notifications/read:
+    delete:
+      tags:
+      - Notifications
+      summary: Delete all read notifications
+      description: Authenticated user.
+      parameters: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/CountResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /notifications/{notificationId}:
+    get:
+      tags:
+      - Notifications
+      summary: Get notification by ID
+      description: Recipient only.
+      parameters:
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/NotificationResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Notifications
+      summary: Delete notification
+      description: Recipient only.
+      parameters:
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /notifications/{notificationId}/read:
+    patch:
+      tags:
+      - Notifications
+      summary: Mark notification as read
+      description: Recipient only.
+      parameters:
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/NotificationResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /dashboard:
+    get:
+      tags:
+      - Dashboard
+      summary: Get role-based dashboard
+      description: Authenticated user; data depends on role.
+      parameters: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/DashboardResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /mock-interviews:
+    post:
+      tags:
+      - Mock Interviews
+      summary: Create mock interview session
+      description: Candidate only.
+      parameters: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MockInterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/components/schemas/CreateMockInterviewRequest
+      security:
+      - bearerAuth: []
+    get:
+      tags:
+      - Mock Interviews
+      summary: List my mock interviews
+      description: Candidate only.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: experienceLevel
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: difficulty
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: questionType
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MockInterviewListResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /mock-interviews/{sessionId}/start:
+    patch:
+      tags:
+      - Mock Interviews
+      summary: Start mock interview
+      description: Candidate owner only.
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MockInterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /mock-interviews/{sessionId}/complete:
+    patch:
+      tags:
+      - Mock Interviews
+      summary: Complete mock interview
+      description: Candidate owner only.
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MockInterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /mock-interviews/{sessionId}/cancel:
+    patch:
+      tags:
+      - Mock Interviews
+      summary: Cancel mock interview
+      description: Candidate owner only.
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MockInterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+  /mock-interviews/{sessionId}:
+    get:
+      tags:
+      - Mock Interviews
+      summary: Get mock interview by ID
+      description: Candidate owner only.
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MockInterviewResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Mock Interviews
+      summary: Delete scheduled or cancelled mock interview
+      description: Candidate owner only.
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/MessageResponse
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '403':
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas.yaml#/components/schemas/ErrorResponse
+      security:
+      - bearerAuth: []
